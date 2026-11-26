@@ -15,7 +15,7 @@ run is reported as `NOT MEASURED` with its own exit code, no numbers, and it can
 - Fictitious example data only; no keys, no real data.
 
 <!-- figures: every number below is verified against its source by `python qa/check_figures.py` -->
-**Evidence:** <!-- figure:tests -->0<!-- /figure --> automated tests · <!-- figure:mutations -->40<!-- /figure --> mutation
+**Evidence:** <!-- figure:tests -->171<!-- /figure --> automated tests · <!-- figure:mutations -->40<!-- /figure --> mutation
 checks (each breaks one property of EvalGate; a test must notice — `python qa/mutations.py`) ·
 <!-- figure:example_cases -->29<!-- /figure --> example cases, <!-- figure:critical_cases -->10<!-- /figure --> of them critical.
 

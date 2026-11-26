@@ -24,12 +24,16 @@ PATTERN = re.compile(r"(<!-- figure:(?P<name>\w+) -->)(?P<value>[^<]*)(<!-- /fig
 
 
 def count_tests() -> int:
-    out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"],
-                         cwd=ROOT, capture_output=True, text=True).stdout
-    m = re.search(r"(\d+) tests? collected", out) or re.search(r"^(\d+) tests?", out, re.M)
-    if m:
-        return int(m.group(1))
-    return sum(1 for ln in out.splitlines() if "::" in ln)
+    """Number of collected tests. Never returns 0 silently: an unparseable collection is an error, not a figure."""
+    out = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-o", "addopts=", "-p", "no:cacheprovider"],
+        cwd=ROOT, capture_output=True, text=True,
+    ).stdout
+    m = re.search(r"(\d+) tests? collected", out)
+    n = int(m.group(1)) if m else sum(1 for ln in out.splitlines() if "::" in ln)
+    if n <= 0:
+        raise SystemExit("could not count the collected tests (refusing to publish a figure of 0):\n" + out[-300:])
+    return n
 
 
 def count_mutations() -> int:

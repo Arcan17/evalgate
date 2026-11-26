@@ -36,3 +36,8 @@ def test_update_rewrites_only_the_figures():
 def test_real_sources_agree_with_each_other():
     assert cf.SOURCES["mutations"]() >= 25
     assert cf.SOURCES["critical_cases"]() <= cf.SOURCES["example_cases"]()
+
+
+def test_the_test_count_is_a_real_positive_number():
+    n = cf.SOURCES["tests"]()
+    assert n > 100  # a parse failure must never turn into a figure of 0
