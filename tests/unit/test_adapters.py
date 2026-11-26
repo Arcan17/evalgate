@@ -119,3 +119,13 @@ def test_http_adapter(server, tmp_path):
 def test_unknown_adapter_type(tmp_path):
     with pytest.raises(AdapterError, match="unknown adapter type"):
         build_adapter({"type": "ftp"}, base_dir=tmp_path)
+
+
+def test_command_failure_reports_the_exception_line_not_the_whole_traceback(tmp_path):
+    script = tmp_path / "crash.py"
+    script.write_text("raise ConnectionRefusedError('model server is down')\n")
+    with pytest.raises(AdapterError) as err:
+        build_adapter({"type": "command", "argv": [sys.executable, str(script)], "timeout_s": 10}, base_dir=tmp_path).call("x")
+    msg = str(err.value)
+    assert "ConnectionRefusedError: model server is down" in msg
+    assert "Traceback" not in msg and "\n" not in msg and str(tmp_path) not in msg

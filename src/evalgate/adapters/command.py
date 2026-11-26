@@ -11,6 +11,12 @@ from ..model import AgentOutput
 from .base import normalize_output
 
 
+def _last_line(stderr: str) -> str:
+    """The last non-empty stderr line (for a Python traceback: the exception itself), short and single-line."""
+    lines = [ln.strip() for ln in stderr.splitlines() if ln.strip()]
+    return lines[-1][:200] if lines else "no error output"
+
+
 class CommandAdapter:
     def __init__(self, argv: list[str], timeout_s: float, base_dir: Path):
         self._argv, self._timeout, self._cwd = list(argv), timeout_s, base_dir
@@ -26,7 +32,7 @@ class CommandAdapter:
         except OSError as exc:
             raise AdapterError(f"cannot start command {self._argv[0]!r}: {exc.strerror or exc}") from exc
         if proc.returncode != 0:
-            raise AdapterError(f"command failed with exit code {proc.returncode}: {proc.stderr.strip()[:200]}")
+            raise AdapterError(f"command failed with exit code {proc.returncode}: {_last_line(proc.stderr)}")
         try:
             raw = json.loads(proc.stdout)
         except ValueError as exc:
