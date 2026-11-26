@@ -105,7 +105,7 @@ Set `repetitions` (per case or globally). A case is `pass` (all runs), `flaky` (
 ## In CI
 ```yaml
 - uses: actions/checkout@v4
-- uses: <owner>/evalgate@<version>      # this repository's action.yml
+- uses: Arcan17/evalgate@v0.1.0       # this repository's action.yml
   with:
     config: evalgate.yaml
     baseline: evalgate-baseline.json
