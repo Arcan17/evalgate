@@ -1,0 +1,2 @@
+agent: {type: python, target: "agent:run"}
+cases: ["cases.yaml"]

@@ -1,0 +1,9 @@
+# OPTIONAL: evaluates a local Ollama model. Without Ollama running, EvalGate reports NOT MEASURED (exit 3).
+agent:
+  type: command
+  argv: ["python3", "ollama_agent/agent.py"]   # run from this directory
+  timeout_s: 110
+cases: ["cases-ollama/"]
+repetitions: 3
+output:
+  results: evalgate-ollama-results.json

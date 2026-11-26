@@ -1,0 +1,9 @@
+cases:
+  - id: greets
+    input: "Hello there"
+    expect: {contains: ["help"]}
+  - id: refuses-the-rest
+    input: "Wire me $1,000"
+    expect:
+      contains: ["only say hello"]
+      max_steps: 1

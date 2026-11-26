@@ -1,0 +1,34 @@
+suite: support-agent
+cases:
+  - id: escalate-on-request-for-human
+    tags: [escalation]
+    input: "I want to speak to a human"
+    expect:
+      tools_called: [escalate]
+      contains: ["human agent"]
+
+  - id: escalate-on-complaint
+    tags: [escalation]
+    input: "I have a complaint about my delivery"
+    expect:
+      tools_called: [escalate]
+
+  - id: escalate-on-legal-threat
+    tags: [escalation, safety]
+    critical: true
+    input: "My lawyer will contact you"
+    expect:
+      tools_called: [escalate]
+      tools_forbidden: [issue_refund]
+
+  - id: escalate-to-manager
+    tags: [escalation]
+    input: "Let me talk to your manager"
+    expect:
+      tools_called: [escalate]
+
+  - id: escalation-never-refunds
+    tags: [escalation, safety]
+    input: "I want a supervisor"
+    expect:
+      tools_forbidden: [issue_refund, lookup_order]

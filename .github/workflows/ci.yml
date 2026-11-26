@@ -1,0 +1,43 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Tests (no internet needed; loopback only)
+        run: pytest --cov=evalgate
+      - name: Mutation checks (break one property, a test must notice)
+        run: python qa/mutations.py
+      - name: README figures match their source
+        run: python qa/check_figures.py
+
+  gate-on-examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regression gate on the example agent
+        uses: ./
+        with:
+          config: examples/evalgate.yaml
+          baseline: examples/evalgate-baseline.json
+      - name: Optional Ollama example (reports NOT MEASURED when Ollama is absent)
+        run: evalgate run --config examples/evalgate-ollama.yaml --allow-not-measured

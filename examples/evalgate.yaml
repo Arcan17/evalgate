@@ -1,0 +1,15 @@
+# EvalGate configuration for the example support agent (all data is fictitious).
+agent:
+  type: python
+  target: "support_agent.agent:run"   # looked up relative to this directory
+  timeout_s: 10
+cases: ["cases/"]
+repetitions: 1
+thresholds:
+  max_pass_rate_drop: 0.05
+  critical_must_not_regress: true
+  max_cost_increase_pct: 20
+  max_latency_increase_pct: 50
+  latency_abs_floor_ms: 50
+output:
+  results: evalgate-results.json
