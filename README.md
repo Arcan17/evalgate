@@ -14,6 +14,10 @@ run is reported as `NOT MEASURED` with its own exit code, no numbers, and it can
 - Runs offline; tests and CI never touch the internet (loopback only). Two runtime dependencies: PyYAML and jsonschema.
 - Fictitious example data only; no keys, no real data.
 
+![EvalGate demo: the gate passes on the baseline, then fails when a refund-without-approval regression is introduced](docs/media/evalgate-demo.gif)
+
+*Real terminal output of the commands below (recorded from the example agent; the full 40-second video is rendered with a Remotion storyboard, not shipped here).*
+
 <!-- figures: every number below is verified against its source by `python qa/check_figures.py` -->
 **Evidence:** <!-- figure:tests -->171<!-- /figure --> automated tests · <!-- figure:mutations -->40<!-- /figure --> mutation
 checks (each breaks one property of EvalGate; a test must notice — `python qa/mutations.py`) ·

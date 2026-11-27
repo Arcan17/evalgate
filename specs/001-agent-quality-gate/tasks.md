@@ -136,7 +136,7 @@
 - [X] T056 [P] Revisión de seguridad propia: sin secretos ni rutas privadas en reportes/ejemplos, el adaptador de comando no usa shell, HTML escapado, límites de regex; anotar los límites conocidos en el README (FR-016)
 - [X] T057 [P] `ruff` y cobertura (`pytest --cov`) limpios; revisar que `pytest` no necesite red
 - [X] T058 Verificar el quickstart en un clon limpio (entorno virtual nuevo, sin red) y registrar los resultados reales en el README
-- [ ] T059 [P] Video y GIF de la demostración con un estudio de video (storyboard propio; grabación de la terminal y del reporte HTML) — opcional
+- [X] T059 [P] Video y GIF de la demostración con un estudio de video (storyboard propio; grabación de la terminal y del reporte HTML) — opcional
 - [ ] T060 **Requiere tu aprobación explícita**: crear el repositorio público en GitHub, subir el código y agregarlo a los pines/README del perfil
 
 ---
