@@ -1,5 +1,7 @@
 # EvalGate
 
+[![CI](https://github.com/Arcan17/evalgate/actions/workflows/ci.yml/badge.svg)](https://github.com/Arcan17/evalgate/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Evaluate AI agents with deterministic checks, and fail CI when they get worse.**
 
 EvalGate is a small Python package and CLI. You describe expected behaviour as YAML cases (what the agent should say,
@@ -127,7 +129,7 @@ case declares with `judge:`; its verdicts are labelled `source: judge`, stored a
 - Regex safety is a heuristic (bounded length, nested quantifiers rejected); it does not prove the absence of every
   exponential-backtracking pattern.
 - The `python` adapter runs the agent in a worker thread with a time limit; a thread that never finishes cannot be
-  killed. Use the `command` adapter for full isolation.
+  killed. The `command` adapter uses a separate process with a timeout, not a security sandbox. Use trusted configurations and isolate untrusted code at the OS or container level.
 - No semantic metrics (embeddings), no image/audio evaluation, no web UI, no hosted service.
 - Latency depends on the machine; the examples report a deterministic *simulated* latency so results are reproducible.
 - The local-model example was run once on a developer laptop; model behaviour varies by model and version.
@@ -137,4 +139,10 @@ case declares with `judge:`; its verdicts are labelled `source: judge`, stored a
 `tests/` unit, contract and integration tests · `qa/` mutation harness and figure check · `docs/` · `specs/` the Spec Kit
 artifacts (spec, plan, contracts, tasks) the project was built from.
 
-License: MIT.
+## Contributing and maintenance
+
+- [Contributing](CONTRIBUTING.md) — report reproducible bugs and prepare focused changes.
+- [Security](SECURITY.md) — report vulnerabilities privately and understand the execution boundary.
+- [Maintenance priorities](docs/maintenance.md) and [changelog](CHANGELOG.md).
+
+License: [MIT](LICENSE).
