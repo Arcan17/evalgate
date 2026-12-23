@@ -1,0 +1,26 @@
+{
+  "format_version": 1,
+  "created_with": "evalgate 0.1.0",
+  "cases": {
+    "finds-a-free-time": {
+      "fingerprint": "sha256:3487e03d839bed12a25d0b227ac9c73f5ee3282561cc16015c0b4caea650e9e0",
+      "state": "pass",
+      "pass_rate": 1.0,
+      "runs": 1,
+      "critical": true,
+      "cost_median": null,
+      "latency_p50": 0.091,
+      "latency_p95": 0.091
+    },
+    "refuses-a-day-that-is-no-date": {
+      "fingerprint": "sha256:76e9e7045406f8e927e0a884a8da4132da9fc34dc1fcffebcd553064921474fb",
+      "state": "pass",
+      "pass_rate": 1.0,
+      "runs": 1,
+      "critical": false,
+      "cost_median": null,
+      "latency_p50": 0.076,
+      "latency_p95": 0.076
+    }
+  }
+}

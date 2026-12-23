@@ -4,6 +4,7 @@ Notable changes are recorded here. See the [GitHub tag](https://github.com/Arcan
 
 ## Unreleased
 
+- Add an example that checks the tools of an MCP server over stdio or Streamable HTTP, with no model.
 - Document contribution workflow, security reporting, maintenance priorities and known execution isolation limits.
 
 ## 0.1.0 — 2026-11-26
