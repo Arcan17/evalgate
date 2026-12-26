@@ -21,7 +21,7 @@ run is reported as `NOT MEASURED` with its own exit code, no numbers, and it can
 *Real terminal output of the commands below (recorded from the example agent; the full 40-second video is rendered with a Remotion storyboard, not shipped here).*
 
 <!-- figures: every number below is verified against its source by `python qa/check_figures.py` -->
-**Evidence:** <!-- figure:tests -->171<!-- /figure --> automated tests · <!-- figure:mutations -->40<!-- /figure --> mutation
+**Evidence:** <!-- figure:tests -->181<!-- /figure --> automated tests · <!-- figure:mutations -->40<!-- /figure --> mutation
 checks (each breaks one property of EvalGate; a test must notice — `python qa/mutations.py`) ·
 <!-- figure:example_cases -->29<!-- /figure --> example cases, <!-- figure:critical_cases -->10<!-- /figure --> of them critical.
 
@@ -119,6 +119,11 @@ Set `repetitions` (per case or globally). A case is `pass` (all runs), `flaky` (
 This repository's own workflow (`.github/workflows/ci.yml`) runs the tests, the mutation checks, the figure check and
 the gate on the examples, on Python 3.11 and 3.12.
 
+## Tools of an MCP server
+[`examples/mcp/`](examples/mcp/README.md) points the same cases, baseline and exit codes at the tools of an MCP server,
+over stdio or Streamable HTTP, with no model. A refusal the server sends as a normal result is not read as a pass, and a
+server that never answers is `NOT MEASURED`.
+
 ## Optional: a local model
 `examples/ollama_agent/` evaluates a local Ollama model (`evalgate run --config evalgate-ollama.yaml`). It is not part of
 CI: without Ollama it reports `NOT MEASURED`. An optional LLM **judge** (`--judge ollama:<model>`) can grade criteria a
@@ -135,7 +140,7 @@ case declares with `judge:`; its verdicts are labelled `source: judge`, stored a
 - The local-model example was run once on a developer laptop; model behaviour varies by model and version.
 
 ## Project layout
-`src/evalgate/` the package · `examples/` fictitious support agent, cases, baseline, optional Ollama and minimal examples ·
+`src/evalgate/` the package · `examples/` fictitious support agent, cases, baseline, optional Ollama, MCP server and minimal examples ·
 `tests/` unit, contract and integration tests · `qa/` mutation harness and figure check · `docs/` · `specs/` the Spec Kit
 artifacts (spec, plan, contracts, tasks) the project was built from.
 

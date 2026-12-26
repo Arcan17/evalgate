@@ -1,0 +1,13 @@
+suite: cafe-mcp-server
+cases:
+  - id: finds-a-free-time
+    critical: true
+    input: {tool: check_table, args: {day: "2030-01-15", near: [48.85, 2.35]}}
+    expect:
+      contains: ["19:30"]
+      json_schema: {required: [is_error], properties: {is_error: {const: false}}}
+  - id: refuses-a-day-that-is-no-date
+    input: {tool: check_table, args: {day: "tomorrow", near: [48.85, 2.35]}}
+    expect:
+      contains: ["day:"]      # refused for the day, and not for another field
+      json_schema: {required: [is_error], properties: {is_error: {const: true}}}
