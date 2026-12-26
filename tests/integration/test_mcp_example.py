@@ -1,10 +1,12 @@
 """examples/mcp: a tool result, a refusal and no answer at all are three different outcomes, over stdio and HTTP."""
+import importlib.util
 import json
 import os
 import subprocess
 import sys
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
@@ -114,3 +116,64 @@ def test_a_refused_login_is_no_response_and_the_token_stays_out_of_the_output(ht
     refused = call([http_server["url"]], env={"MCP_AUTHORIZATION": "Bearer wrong"})
     assert refused.returncode == 1 and "401" in refused.stderr and "wrong" not in refused.stderr
     assert call([http_server["url"]], env={"MCP_AUTHORIZATION": "Bearer right"}).returncode == 0
+
+
+@pytest.fixture
+def tool():
+    spec = importlib.util.spec_from_file_location("mcp_tool", MCP / "mcp_tool.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture
+def open_stream():
+    """A server that answers, then keeps its event stream open. With `pings` it only sends comments."""
+    seen, release = {"pings": False}, threading.Event()
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            message = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            try:
+                while seen["pings"] and not release.wait(0.05):
+                    self.wfile.write(b": ping\n\n")
+                self.wfile.write(f'data: {json.dumps({"jsonrpc": "2.0", "id": message["id"], "result": {}})}\n\n'.encode())
+                release.wait(10)
+            except OSError:
+                pass
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    seen["url"] = f"http://127.0.0.1:{server.server_port}/mcp"
+    yield seen
+    release.set()
+    server.shutdown()
+    server.server_close()
+
+
+def test_an_answer_counts_while_its_stream_stays_open(tool, open_stream, monkeypatch):
+    monkeypatch.setattr(tool, "TIMEOUT_S", 2)
+    assert tool.request(tool.Http(open_stream["url"]), 1, "tools/call", {}) == {}
+
+
+def test_a_stream_of_pings_alone_ends_at_the_deadline(tool, open_stream, monkeypatch):
+    monkeypatch.setattr(tool, "TIMEOUT_S", 0.5)
+    open_stream["pings"] = True
+    with pytest.raises(TimeoutError):
+        tool.request(tool.Http(open_stream["url"]), 1, "tools/call", {})
+
+
+def test_a_silent_server_over_stdio_is_stopped(tool, monkeypatch):
+    monkeypatch.setattr(tool, "TIMEOUT_S", 0.5)
+    transport = tool.Stdio([sys.executable, "-c", "import time; time.sleep(20)"])
+    started = time.monotonic()
+    with pytest.raises(RuntimeError, match="no answer"):
+        tool.request(transport, 1, "initialize", {})
+    transport.close()
+    assert time.monotonic() - started < 10 and transport.process.poll() is not None

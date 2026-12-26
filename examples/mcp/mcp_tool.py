@@ -12,6 +12,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 
@@ -28,13 +29,23 @@ class Http:
 
     def send(self, message):
         request = urllib.request.Request(self.url, json.dumps(message).encode(), self.headers)
-        with urllib.request.urlopen(request, timeout=TIMEOUT_S) as answer:
-            text = answer.read().decode()
-            if answer.headers.get("Mcp-Session-Id"):
-                self.headers["Mcp-Session-Id"] = answer.headers["Mcp-Session-Id"]
-            if "event-stream" in answer.headers.get("Content-Type", ""):
-                return [line[5:] for line in text.splitlines() if line.startswith("data:")]
-            return [text]
+        answer = urllib.request.urlopen(request, timeout=TIMEOUT_S)
+        if answer.headers.get("Mcp-Session-Id"):
+            self.headers["Mcp-Session-Id"] = answer.headers["Mcp-Session-Id"]
+        if "event-stream" in answer.headers.get("Content-Type", ""):
+            return self.events(answer)
+        with answer:
+            return [answer.read().decode()]
+
+    def events(self, answer):
+        """Each message as it arrives: a server may keep the stream open after its answer, or send pings for ever."""
+        deadline = time.monotonic() + TIMEOUT_S
+        with answer:
+            for line in answer:
+                if time.monotonic() > deadline:
+                    raise TimeoutError(f"no answer within {TIMEOUT_S} s")
+                if line.startswith(b"data:"):
+                    yield line[5:].decode()
 
     def close(self):
         pass
@@ -43,6 +54,9 @@ class Http:
 class Stdio:
     def __init__(self, argv):
         self.process = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        # A silent server ends here, before EvalGate kills this script and leaves the server running.
+        self.timer = threading.Timer(TIMEOUT_S, self.process.kill)
+        self.timer.start()
 
     def send(self, message):
         self.process.stdin.write(json.dumps(message) + "\n")
@@ -50,6 +64,7 @@ class Stdio:
         return self.process.stdout if "id" in message else []
 
     def close(self):
+        self.timer.cancel()
         self.process.kill()
         self.process.wait()
 

@@ -21,7 +21,7 @@ run is reported as `NOT MEASURED` with its own exit code, no numbers, and it can
 *Real terminal output of the commands below (recorded from the example agent; the full 40-second video is rendered with a Remotion storyboard, not shipped here).*
 
 <!-- figures: every number below is verified against its source by `python qa/check_figures.py` -->
-**Evidence:** <!-- figure:tests -->178<!-- /figure --> automated tests · <!-- figure:mutations -->40<!-- /figure --> mutation
+**Evidence:** <!-- figure:tests -->181<!-- /figure --> automated tests · <!-- figure:mutations -->40<!-- /figure --> mutation
 checks (each breaks one property of EvalGate; a test must notice — `python qa/mutations.py`) ·
 <!-- figure:example_cases -->29<!-- /figure --> example cases, <!-- figure:critical_cases -->10<!-- /figure --> of them critical.
 

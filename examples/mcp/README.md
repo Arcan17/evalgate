@@ -38,6 +38,8 @@ reason too, as `refuses-a-day-that-is-no-date` does.
 
 - It runs the tools, so point it at a test server when a tool writes.
 - It starts a new connection for each call, and a new process over stdio. State does not carry from one case to the next.
+- It gives a server over stdio 20 seconds in all (`TIMEOUT_S`). Keep `timeout_s` in `evalgate.yaml` above that, or a silent
+  server stays running after the check.
 - It reads tools only, not resources or prompts, and has no OAuth flow.
 - If some cases answer and others get no answer, the gate reports the silent ones as failures, not as `NOT MEASURED`.
 - It does not compare tool schemas. For schema diffs, or a test tool made only for MCP, see
